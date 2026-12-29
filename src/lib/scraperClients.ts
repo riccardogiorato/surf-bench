@@ -10,6 +10,7 @@ import { createConcurrencyLimiter } from "./concurrency.js";
 import { withCache } from "./cache/withCache.js";
 import { fetchParallelContent } from "./parallelClient.js";
 import { keenableScraperImpl, shouldRunKeenable } from "./keenableClient.js";
+import { everyinfraScraperImpl, shouldRunEveryInfra } from "./everyinfraClient.js";
 
 // Cap each provider at 5 in-flight scrapes so vendors can run fully in
 // parallel without changing the per-provider load of earlier benchmark runs
@@ -301,6 +302,15 @@ async function checkKeenable(): Promise<boolean> {
   }
 }
 
+async function checkEveryInfra(): Promise<boolean> {
+  try {
+    const result = await everyinfraScraperImpl("https://everyinfra.com/en/docs");
+    return (result.response?.content?.length ?? 0) > 0;
+  } catch (error) {
+    return false;
+  }
+}
+
 // Cached scraper functions, each capped at VENDOR_MAX_CONCURRENCY in-flight
 // requests (parallel keeps its own lower cap inside parallelClient.ts)
 const firecrawlScraper = withCache(
@@ -323,6 +333,10 @@ const tavilyScraper = withCache(
 const keenableScraper = withCache(
   "keenable",
   limitVendorConcurrency(keenableScraperImpl),
+);
+const everyinfraScraper = withCache(
+  "everyinfra",
+  limitVendorConcurrency(everyinfraScraperImpl),
 );
 
 // The official Parallel REST API requires an API key
@@ -365,6 +379,15 @@ export const scraperClients: ScraperClient[] = [
           name: "keenable",
           scrape: keenableScraper,
           healthCheck: checkKeenable,
+        },
+      ]
+    : []),
+  ...(shouldRunEveryInfra
+    ? [
+        {
+          name: "everyinfra",
+          scrape: everyinfraScraper,
+          healthCheck: checkEveryInfra,
         },
       ]
     : []),

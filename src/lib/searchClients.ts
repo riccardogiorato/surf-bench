@@ -6,6 +6,7 @@ import {
   parallelClientFactory,
 } from "./apiClients.js";
 import { keenableSearchResults } from "./keenableClient.js";
+import { everyinfraSearchResults } from "./everyinfraClient.js";
 import { SearchFunction, SearchResponse, SearchResult } from "./types.js";
 import { createConcurrencyLimiter } from "./concurrency.js";
 import { withSearchCache } from "./cache/withSearchCache.js";
@@ -258,6 +259,7 @@ const gated: (SearchClient | null)[] = [
   gateOnKey(process.env.PARALLEL_API_KEY, "parallel-turbo", parallelTurboSearch),
   gateOnKey(process.env.PERPLEXITY_API_KEY, "perplexity", perplexitySearch),
   gateOnKey(process.env.PERPLEXITY_API_KEY, "perplexity-fast", perplexityFastSearch),
+  gateOnKey(process.env.EVERYINFRA_API_KEY, "everyinfra", defineSearchProvider("everyinfra", everyinfraSearchResults)),
 ];
 
 // Fast modes have no fetch mode of their own: they fetch with the parent.

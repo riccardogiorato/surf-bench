@@ -85,6 +85,13 @@ export const PRICES: Record<string, PriceEntry> = {
     source: "https://docs.linkup.so/pages/documentation/platform/pricing",
     asOf: "2026-10-22",
   },
+  everyinfra: {
+    searchUsd: 0.6944 / 1000, // POST /api/v1/search tool=web ($0.6944/1K, pay-as-you-go USD)
+    fetchUsd: flat(0.6944 / 1000), // POST /api/v1/search tool=read ($0.6944/1K)
+    source: "https://everyinfra.com/en/pricing",
+    asOf: "2026-12-29",
+    note: "Pay-as-you-go USD; failed synchronous calls are not charged",
+  },
 };
 
 export interface CallLog {
